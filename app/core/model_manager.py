@@ -2,6 +2,7 @@ import asyncio
 import logging
 import shutil
 import time
+from pathlib import Path
 from typing import Dict, Any, Optional
 
 logger = logging.getLogger(__name__)
@@ -10,7 +11,7 @@ class ModelManager:
     """Gestionnaire de chargement et déchargement des modèles en VRAM via la CLI LMS."""
 
     def __init__(self):
-        self.lms_path = shutil.which("lms") or "/home/skjuve/.lmstudio/bin/lms"
+        self.lms_path = shutil.which("lms") or str(Path.home() / ".lmstudio" / "bin" / "lms")
 
     def get_vram_info(self) -> Dict[str, Any]:
         """Récupère les métriques GPU détaillées (VRAM, Température, Utilisation) via nvidia-smi."""
