@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LM Studio Multi-Agent | Plateforme SaaS Complète</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.ico">
+  <!-- Feuille de style 100% locale (Zero CDN) -->
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+  <!-- ========================================================================= -->
+  <!-- HEADER SAAS                                                               -->
+  <!-- ========================================================================= -->
+  <header class="saas-header">
+    <div class="brand-wrapper">
+      <div class="brand-logo" title="LM Studio Multi-Agent">
+        <!-- SVG Robot -->
+        <svg viewBox="0 0 24 24">
+          <rect x="3" y="11" width="18" height="10" rx="3"></rect>
+          <circle cx="12" cy="5" r="2.5"></circle>
+          <path d="M12 7.5v3.5M8 15h.01M16 15h.01"></path>
+        </svg>
+      </div>
+      <div class="brand-info">
+        <div class="brand-title">
+          <span>LM Studio Multi-Agent</span>
+          <span class="pill-badge">SaaS 2.5</span>
+        </div>
+        <div class="brand-subtitle">Gestion VRAM API & Historique SQLite</div>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <!-- VRAM Usage Pill -->
+      <div id="vramBadgeHeader" class="vram-badge-header" title="Mémoire GPU NVIDIA Quadro P620">
+        <!-- Chip SVG -->
+        <svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"></rect><rect x="9" y="9" width="6" height="6"></rect><line x1="9" y1="1" x2="9" y2="4"></line><line x1="15" y1="1" x2="15" y2="4"></line><line x1="9" y1="20" x2="9" y2="23"></line><line x1="15" y1="20" x2="15" y2="23"></line></svg>
+        <span id="vramHeaderText">-- / 4.0 Go VRAM</span>
+      </div>
+
+      <!-- LM Studio Connection Status -->
+      <div id="statusBadge" class="status-badge">
+        <span id="statusPulse" class="status-pulse"></span>
+        <span id="statusLabel">Connexion LM Studio...</span>
+      </div>
+
+      <!-- Export Conversation Button -->
+      <button id="btnExportChat" class="btn-icon-header" type="button" title="Exporter la conversation (Markdown)">
+        <!-- Download SVG -->
+        <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+      </button>
+
+      <!-- Theme Switcher (Light / Dark) -->
+      <button id="themeToggleBtn" class="btn-icon-header" type="button" title="Changer de thème (Clair / Sombre)">
+        <svg id="iconSun" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="5"></circle>
+          <line x1="12" y1="1" x2="12" y2="3"></line>
+          <line x1="12" y1="21" x2="12" y2="23"></line>
+          <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+          <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+          <line x1="1" y1="12" x2="3" y2="12"></line>
+          <line x1="21" y1="12" x2="23" y2="12"></line>
+          <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+          <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+        </svg>
+        <svg id="iconMoon" class="hidden" viewBox="0 0 24 24">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+        </svg>
+      </button>
+
+      <!-- Sidebar Toggle (Mobile) -->
+      <button id="sidebarToggleBtn" class="btn-icon-header" type="button" title="Afficher/Masquer la barre latérale">
+        <svg viewBox="0 0 24 24">
+          <line x1="3" y1="12" x2="21" y2="12"></line>
+          <line x1="3" y1="6" x2="21" y2="6"></line>
+          <line x1="3" y1="18" x2="21" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- ========================================================================= -->
+  <!-- LAYOUT PRINCIPAL AVEC BARRE LATÉRALE À ONGLETS                             -->
+  <!-- ========================================================================= -->
+  <div class="saas-layout">
+
+    <aside id="saasSidebar" class="saas-sidebar">
+      
+      <!-- ONGLETS SIDEBAR (CONVERSATIONS / MODÈLES) -->
+      <div class="sidebar-tabs">
+        <button id="tabChatsBtn" class="tab-btn active" type="button">
+          <!-- Chat bubble SVG -->
+          <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+          <span>Historique</span>
+        </button>
+        <button id="tabVramBtn" class="tab-btn" type="button">
+          <!-- CPU Chip SVG -->
+          <svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"></rect><rect x="9" y="9" width="6" height="6"></rect><line x1="9" y1="1" x2="9" y2="4"></line><line x1="15" y1="1" x2="15" y2="4"></line><line x1="9" y1="20" x2="9" y2="23"></line><line x1="15" y1="20" x2="15" y2="23"></line></svg>
+          <span>VRAM & Modèles</span>
+        </button>
+      </div>
+
+      <!-- CONTENU ONGLET 1 : HISTORIQUE DES CONVERSATIONS -->
+      <div id="paneChats" class="sidebar-tab-content">
+        <button id="btnNewChat" class="btn-new-chat" type="button">
+          <!-- Plus SVG -->
+          <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+          <span>Nouveau Chat</span>
+        </button>
+
+        <div class="chat-search-wrap">
+          <svg class="chat-search-icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+          <input type="text" id="chatSearchInput" class="chat-search-input" placeholder="Rechercher une session..." autocomplete="off">
+          <button id="chatSearchClear" class="chat-search-clear" type="button" title="Effacer la recherche">
+            <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          </button>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+          <div class="block-title">Sessions Récentes (SQLite)</div>
+          <div id="chatHistoryList" class="chat-history-list">
+            <div style="font-size: 0.72rem; color: var(--text-muted); text-align: center; padding: 1rem;">Chargement des sessions...</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CONTENU ONGLET 2 : CONTRÔLE VRAM & MOTEUR DE CHANGEMENT DE MODÈLE -->
+      <div id="paneVram" class="sidebar-tab-content hidden">
+        
+        <!-- DASHBOARD VRAM LIVE -->
+        <div class="vram-dashboard">
+          <div class="vram-dash-header">
+            <span id="gpuNameTitle">NVIDIA Quadro P620</span>
+            <span id="vramPctDetail" style="color: var(--brand-primary); font-weight: 700;">0%</span>
+          </div>
+          <div class="vram-gauge-track">
+            <div id="vramGaugeBar" class="vram-gauge-bar safe" style="width: 0%;"></div>
+          </div>
+          <div style="display: flex; justify-content: space-between; font-size: 0.65rem; color: var(--text-muted);">
+            <span id="vramUsedText">0.0 Go utilisé</span>
+            <span id="vramTotalText">Max 4.0 Go</span>
+          </div>
+        </div>
+
+        <!-- TÉLÉMÉTRIE GPU QUARRY P620 -->
+        <div class="gpu-telemetry-box">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span class="block-title" style="margin:0;">Télémétrie GPU</span>
+            <button id="btnRefreshGpu" class="btn-icon-ghost" type="button" title="Actualiser le GPU" style="width:20px;height:20px;padding:2px;">
+              <svg viewBox="0 0 24 24" style="width:11px;height:11px;stroke:currentColor;stroke-width:2.2;fill:none;"><path d="M23 4v6h-6"></path><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
+            </button>
+          </div>
+          <div class="gpu-metrics-strip">
+            <div class="gpu-metric-pill">
+              <span class="gpu-metric-pill-label">Temp</span>
+              <span id="gpuTempPill" class="gpu-metric-pill-val">--°C</span>
+            </div>
+            <div class="gpu-metric-pill">
+              <span class="gpu-metric-pill-label">Charge</span>
+              <span id="gpuLoadPill" class="gpu-metric-pill-val">--%</span>
+            </div>
+            <div class="gpu-metric-pill">
+              <span class="gpu-metric-pill-label">Pilote</span>
+              <span id="gpuDriverPill" class="gpu-metric-pill-val" style="font-size:0.68rem;">--</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- MODÈLE ACTUEL EN VRAM + BOUTON DÉCHARGER -->
+        <div class="active-model-box">
+          <div class="active-model-info">
+            <div class="active-model-label">Modèle Actif en VRAM</div>
+            <div id="vramActiveModelName" class="active-model-name">Aucun modèle en VRAM</div>
+          </div>
+          <button id="btnUnloadVram" class="btn-unload-vram" type="button" title="Libérer la VRAM GPU">
+            <!-- Power off SVG -->
+            <svg viewBox="0 0 24 24" style="width:12px;height:12px;stroke:currentColor;stroke-width:2.2;fill:none;"><path d="M18.36 6.64a9 9 0 1 1-12.73 0"></path><line x1="12" y1="2" x2="12" y2="12"></line></svg>
+            <span>Décharger</span>
+          </button>
+        </div>
+
+        <!-- MODE D'ORCHESTRATION -->
+        <div style="display: flex; flex-direction: column; gap: 0.4rem;">
+          <div class="block-title">Mode d'Orchestration</div>
+          <div class="segmented-control">
+            <button id="btnModeEco" class="segment-btn active" type="button">
+              <svg viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+              <span>Mode Éco</span>
+            </button>
+            <button id="btnModeMulti" class="segment-btn" type="button">
+              <svg viewBox="0 0 24 24">
+                <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+                <polyline points="2 17 12 22 22 17"></polyline>
+                <polyline points="2 12 12 17 22 12"></polyline>
+              </svg>
+              <span>Multi-Modèles</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- FILTRES DE MODÈLES -->
+        <div style="display: flex; flex-direction: column; gap: 0.4rem;">
+          <div class="block-title">Filtres de Modèles</div>
+          <div class="chips-bar">
+            <button type="button" class="chip-btn active" data-filter="all">Tous</button>
+            <button type="button" class="chip-btn" data-filter="uncensored">🔓 Uncensored</button>
+            <button type="button" class="chip-btn" data-filter="under5b">⚡ ≤ 5B</button>
+            <button type="button" class="chip-btn" data-filter="codex">💻 Code</button>
+          </div>
+        </div>
+
+        <!-- SÉLECTEUR & CHARGEMENT EN VRAM DIRECT -->
+        <div style="display: flex; flex-direction: column; gap: 0.45rem;">
+          <div class="block-title">Changer de Modèle (Via API)</div>
+          
+          <div id="ecoSelectGroup">
+            <label class="field-label" for="selectGeneralModel">Choisir le Modèle à Charger</label>
+            <select id="selectGeneralModel" class="custom-select">
+              <option value="">Chargement...</option>
+            </select>
+            
+            <button id="btnLoadSelectedModel" class="btn-load-vram" type="button">
+              <!-- Play / Rocket SVG -->
+              <svg viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+              <span>Charger en VRAM maintenant</span>
+            </button>
+
+            <label class="auto-load-toggle" for="autoLoadVramCheck">
+              <input type="checkbox" id="autoLoadVramCheck">
+              <span>Charger automatiquement en VRAM à la sélection</span>
+            </label>
+          </div>
+
+          <div id="multiSelectGroup" class="hidden" style="display: flex; flex-direction: column; gap: 0.55rem;">
+            <div>
+              <label class="field-label" for="selectPlannerModel">1. Planificateur</label>
+              <select id="selectPlannerModel" class="custom-select"></select>
+            </div>
+            <div>
+              <label class="field-label" for="selectSpecialistModel">2. Spécialiste Exécutant</label>
+              <select id="selectSpecialistModel" class="custom-select"></select>
+            </div>
+            <div>
+              <label class="field-label" for="selectCriticModel">3. Synthétiseur</label>
+              <select id="selectCriticModel" class="custom-select"></select>
+            </div>
+          </div>
+        </div>
+
+        <!-- BUDGET DE TOKENS / LONGUEUR DE RÉPONSE -->
+        <div style="display: flex; flex-direction: column; gap: 0.4rem;">
+          <div class="block-title">Longueur de Réponse (Tokens)</div>
+          <select id="selectMaxTokens" class="custom-select">
+            <option value="-1" selected>♾️ Illimité & Auto-Continuation (Sans Coupure - Recommandé)</option>
+            <option value="8192">🚀 Contexte Maximum (8192 tokens)</option>
+            <option value="4096">⚡ Long (4096 tokens)</option>
+            <option value="2500">📄 Standard (2500 tokens)</option>
+          </select>
+        </div>
+
+        <!-- PROFILS RAPIDES -->
+        <div style="display: flex; flex-direction: column; gap: 0.4rem;">
+          <div class="block-title">Profils Rapides</div>
+          <div class="preset-button" onclick="selectPreset('uncensored')">
+            <div class="preset-icon"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 9.9-1"></path></svg></div>
+            <div><div class="preset-name">🔓 Chat Libre & Non-Censuré</div><div class="preset-detail">qwen2.5-3b-uncensored / llama-3.2-uncensored</div></div>
+          </div>
+          <div class="preset-button" onclick="selectPreset('code')">
+            <div class="preset-icon"><svg viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></div>
+            <div><div class="preset-name">💻 Développement & Algorithmes</div><div class="preset-detail">Spécialiste = qwen2.5codex (1.5B)</div></div>
+          </div>
+          <div class="preset-button" onclick="selectPreset('analysis')">
+            <div class="preset-icon"><svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path></svg></div>
+            <div><div class="preset-name">📝 Raisonnement & Synthèse</div><div class="preset-detail">Llama-3.2 3B / Qwen 4B</div></div>
+          </div>
+        </div>
+
+      </div>
+
+    </aside>
+
+    <!-- ZONE PRINCIPALE DE CONVERSATION -->
+    <main class="saas-main">
+
+      <!-- STEPPER DU PIPELINE MULTI-AGENT -->
+      <div class="stepper-bar">
+        <div class="stepper-container">
+          
+          <div id="stepPlanner" class="step-card">
+            <div class="step-avatar">1</div>
+            <div class="step-content">
+              <div class="step-title">Planificateur</div>
+              <div class="step-meta">En attente</div>
+            </div>
+          </div>
+
+          <div class="step-divider"><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg></div>
+
+          <div id="stepSpecialist" class="step-card">
+            <div class="step-avatar">2</div>
+            <div class="step-content">
+              <div class="step-title">Spécialiste</div>
+              <div class="step-meta">En attente</div>
+            </div>
+          </div>
+
+          <div class="step-divider"><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg></div>
+
+          <div id="stepCritic" class="step-card">
+            <div class="step-avatar">3</div>
+            <div class="step-content">
+              <div class="step-title">Synthétiseur</div>
+              <div class="step-meta">En attente</div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- DÉFILEMENT DES MESSAGES -->
+      <div id="chatScrollArea" class="chat-scrollarea">
+        <div class="chat-inner">
+
+          <!-- HERO D'ACCUEIL -->
+          <div id="welcomeHero" class="welcome-box">
+            <div class="welcome-icon">
+              <svg viewBox="0 0 24 24">
+                <rect x="3" y="11" width="18" height="10" rx="3"></rect>
+                <circle cx="12" cy="5" r="2.5"></circle>
+                <path d="M12 7.5v3.5M8 15h.01M16 15h.01"></path>
+              </svg>
+            </div>
+            <h2>Plateforme Multi-Agent Déterministe</h2>
+            <p>
+              Changez de modèle et libérez votre VRAM directement depuis l'interface web, sans jamais ouvrir la fenêtre de LM Studio.
+            </p>
+
+            <div class="starter-grid">
+              <div class="starter-card" onclick="insertPrompt('Écris une fonction Python pour trouver tous les doublons dans une liste avec sa complexité temporelle et spatiale.')">
+                <div class="starter-card-title">
+                  <svg viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
+                  <span>Algorithme Python</span>
+                </div>
+                <div class="starter-card-desc">Génération de code propre et testé.</div>
+              </div>
+
+              <div class="starter-card" onclick="insertPrompt('Comment créer une API REST asynchrone avec FastAPI et validation Pydantic ? Donne un exemple complet.')">
+                <div class="starter-card-title">
+                  <svg viewBox="0 0 24 24"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>
+                  <span>Backend FastAPI</span>
+                </div>
+                <div class="starter-card-desc">Endpoints modernes et architecture.</div>
+              </div>
+
+              <div class="starter-card" onclick="insertPrompt('Explique la différence fondamentale entre la recherche vectorielle et la recherche hybride (BM25 + embeddings).')">
+                <div class="starter-card-title">
+                  <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+                  <span>Raisonnement & IA</span>
+                </div>
+                <div class="starter-card-desc">Comparatif technique synthétisé.</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- LISTE DES MESSAGES -->
+          <div id="messagesContainer" style="display: flex; flex-direction: column; gap: 1.5rem;"></div>
+
+        </div>
+      </div>
+
+      <!-- DOCK DE SAISIE INFÉRIEUR -->
+      <footer class="saas-footer">
+        <div class="footer-inner">
+          
+          <form id="chatForm">
+            <div class="input-container">
+              <textarea
+                id="promptInput"
+                class="chat-textarea"
+                rows="1"
+                placeholder="Posez une question technique, demandez du code ou une analyse..."
+              ></textarea>
+
+              <button id="btnStopStream" class="action-btn-stop hidden" type="button" title="Arrêter la génération">
+                <svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1.5"></rect></svg>
+                <span>Stop</span>
+              </button>
+
+              <button id="btnSendStream" class="action-btn-send" type="submit">
+                <span>Envoyer</span>
+                <svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+              </button>
+            </div>
+          </form>
+
+          <div class="footer-hints">
+            <span><kbd>Entrée</kbd> pour envoyer &bull; <kbd>Maj+Entrée</kbd> pour un saut de ligne</span>
+            <button id="btnClearChat" class="btn-link-action" type="button">
+              <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+              <span>Vider la vue</span>
+            </button>
+          </div>
+
+        </div>
+      </footer>
+
+    </main>
+
+  </div>
+
+  <!-- TOASTS CONTAINER (NOTIFICATIONS DYNAMIQUES) -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <!-- Script d'orchestration 100% local -->
+  <script src="/static/app.js"></script>
+</body>
+</html>
